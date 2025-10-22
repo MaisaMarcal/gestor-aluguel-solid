@@ -1,26 +1,17 @@
 package com.tecdes.aluguel.controller;
 
-import java.util.List;
-
 import com.tecdes.aluguel.model.Aluguel;
 import com.tecdes.aluguel.repository.AluguelRepository;
 
 public class AluguelController {
-        private final AluguelRepository repo;
-    
-        public AluguelController() {
-            this.repo = new AluguelRepository();
-        }
-    
-        public String processarAluguel(Aluguel aluguel) {
-            String resultado = aluguel.calcular();
-            repo.salvar(resultado);
-            return resultado;
-        }
-    
-        public List<String> listarAlugueis() {
-            return repo.listar();
-        }
+    private final AluguelRepository repo = new AluguelRepository();
+
+    public void processarAluguel(Aluguel aluguel) {
+        String resultado = aluguel.calcular();
+        repo.salvar(resultado); // grava no arquivo (acrescenta linha)
     }
-    
-    
+
+    public String listarAlugueis() {
+        return repo.listarTudo(); // retorna todo o histórico
+    }
+}

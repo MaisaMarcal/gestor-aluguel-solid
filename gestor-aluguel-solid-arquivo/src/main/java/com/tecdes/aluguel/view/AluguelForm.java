@@ -16,6 +16,7 @@ import com.tecdes.aluguel.model.Aluguel;
 import com.tecdes.aluguel.model.AluguelApartamento;
 import com.tecdes.aluguel.model.AluguelCasa;
 import com.tecdes.aluguel.model.AluguelComercial;
+import com.tecdes.aluguel.model.AluguelTemporada;
 
 public class AluguelForm extends JFrame {
 
@@ -59,7 +60,7 @@ public class AluguelForm extends JFrame {
         lblTipo.setBounds(40, 110, 150, 25);
         add(lblTipo);
 
-        cmbTipo = new JComboBox<>(new String[]{"Casa", "Apartamento", "Comercial"});
+        cmbTipo = new JComboBox<>(new String[]{"Casa", "Apartamento", "Comercial", "Temporada"});
         cmbTipo.setBounds(190, 110, 150, 25);
         add(cmbTipo);
 
@@ -81,35 +82,36 @@ public class AluguelForm extends JFrame {
         add(scroll);
 
         btnProcessar.addActionListener(e -> processar());
-        btnRecarregar.addActionListener(e -> carregarHistorico());
-    }
+        btnRecarregar.addActionListener(e -> { txtResultado.setText(controller.listarAlugueis());
+});
 
-    private void processar() {
-        try {
+    }
+private void processar() {
+try {
             double valor = Double.parseDouble(txtValor.getText());
-            int meses = Integer.parseInt(txtMeses.getText());
             String tipo = (String) cmbTipo.getSelectedItem();
 
-            Aluguel aluguel = switch (tipo) {
-                case "Casa" -> new AluguelCasa(valor, meses);
-                case "Apartamento" -> new AluguelApartamento(valor, meses);
-                case "Comercial" -> new AluguelComercial(valor, meses);
-                default -> throw new IllegalArgumentException("Tipo inválido");
-            };
+            Aluguel aluguel;
 
-            String resultado = controller.processarAluguel(aluguel);
-            txtResultado.append(resultado + "\n");
+            if (tipo.equals("Temporada")) {
+                int dias = Integer.parseInt(txtMeses.getText()); // mesmo campo, mas significa dias
+                aluguel = new AluguelTemporada(valor, dias);
+            } else {
+                int meses = Integer.parseInt(txtMeses.getText());
+                if (tipo.equals("Casa")) aluguel = new AluguelCasa(valor, meses);
+                else if (tipo.equals("Apartamento")) aluguel = new AluguelApartamento(valor, meses);
+                else aluguel = new AluguelComercial(valor, meses);
+            }
 
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Erro: " + e.getMessage());
+            controller.processarAluguel(aluguel);
+            txtResultado.append(aluguel.calcular() + "\n");
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Erro: " + ex.getMessage());
         }
+    };
+
+
+
     }
 
-    private void carregarHistorico() {
-        List<String> lista = controller.listarAlugueis();
-        txtResultado.setText("");
-        for (String linha : lista) {
-            txtResultado.append(linha + "\n");
-        }
-    }
-}
